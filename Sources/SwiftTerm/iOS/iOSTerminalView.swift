@@ -320,7 +320,13 @@ open class TerminalView: UIScrollView, UITextInputTraits, UIKeyInput, UIScrollVi
         setupProgressBar()
         setupGestures ()
         setupLinkReportingInteractions()
+        // visionOS never shows an input accessory (`inputAccessoryView` is not a UIKit override
+        // there), and building one in init creates the scene's UITextEffectsWindow, which
+        // presents the window's ornaments and re-enters SwiftUI's graph from inside a
+        // representable's makeUIView: an AttributeGraph cycle and later heap corruption.
+        #if !os(visionOS)
         setupAccessoryView ()
+        #endif
         didFinishSetup = true
     }
 
